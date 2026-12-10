@@ -72,7 +72,7 @@ Now, let's take a look at `Annotated`:
 
 data Tag a b = a :< b
 
-inflixl 6 :<
+infixl 6 :<
 
 tag :: Functor f => (a -> f c) -> Tag a b -> f (Tag c b)
 tag f (a :< x) = (:< x) <$> f a
@@ -399,7 +399,7 @@ That's all there is to know about the Praxis AST. May your trees by joyful :)
 
 ---
 
-[^1]: Instead of an optional annotation, early versions of the compiler included an additional `Stage` enum in the `Annotation` family. However this was removed as it had marginal benefit and made introspection significantly more complex.
+[^1]: The compiler now indexes terms by stage instead, as `Annotated s a`, so that an annotation is present at exactly the stages that have one, without a `Maybe`.
 [^2]: [Trees that grow][trees-that-grow]
 [^3]: Types may also be present in `DeclVar`, but this is ignored for simplicity (and since the type is a user-provided type signature it won't contain any unification variables in practice).
 
