@@ -3,9 +3,10 @@ layout: post
 title:  "The Praxis Type System (Formal Specification)"
 tags: praxis type-system affine-types linear-types
 comments: true
+last_modified_at: 2026-12-11
 ---
 
-*This post formally defines the type system [introduced informally in the this post]({% post_url 2024-09-03-praxis-type-system %}).*
+*This post formally defines the type system [introduced informally in this post]({% post_url 2024-09-03-praxis-type-system %}).*
 $$
 \def\ref{\mathcal{\&}}
 \def\view{\mathcal{?}}
@@ -97,6 +98,8 @@ $$
 
 We can now formally specify the kind judgement $$K \vdash \tau : \kappa$$, where $$K$$ is a kind context, $$\tau$$ is a type, and $$\kappa$$ is a kind. Here all types are taken as fully normalized.
 
+The kind context assigns kinds to type variables by their flavour: a reference variable $$\ref{r}$$ has kind $$\text{Ref}$$, a view variable $$\view{v}$$ has kind $$\text{View}$$, and any other type variable ($$a$$ or $$\value{a}$$) has a kind which is neither $$\text{Ref}$$ nor $$\text{View}$$.
+
 <br/>
 
 $$
@@ -150,8 +153,9 @@ $$
 $$
 \begin{prooftree}
 \AxiomC{$K \vdash \sigma : \kappa_1 \rightarrow \kappa_2$}
-\AxiomC{$K \vdash \tau : \kappa_1$}
-\BinaryInfC{$K \vdash (\sigma \: \tau) : \kappa_2$}
+\AxiomC{$K \vdash \tau : \kappa$}
+\AxiomC{$\kappa \leq \kappa_1$}
+\TrinaryInfC{$K \vdash (\sigma \: \tau) : \kappa_2$}
 \end{prooftree}
 $$
 
@@ -177,17 +181,68 @@ $$
 
 <br/>
 
-There is a slight problem here: references have kind $$\text{Ref}$$, but we wish to use them to instantiate both reference variables *and* view variables. This is rectified by an additional rule, which can be seen as a special case of coercive subkinding:
+The application rule uses *subkinding*: references have kind $$\text{Ref}$$, but we wish to use them to instantiate both reference variables *and* view variables. Here $$\leq$$ is the least reflexive relation with $$\text{Ref} \leq \text{View}$$:
 
 <br/>
 
 $$
 \begin{prooftree}
-\AxiomC{$K \vdash \sigma : $ View $ \rightarrow \kappa$}
-\AxiomC{$K \vdash \tau : $ Ref }
-\BinaryInfC{$K \vdash (\sigma \star \tau) : \kappa$}
+\AxiomC{}
+\UnaryInfC{$\kappa \leq \kappa$}
 \end{prooftree}
 $$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\text{Ref} \leq \text{View}$}
+\end{prooftree}
+$$
+
+<br/>
+
+# Subtyping
+
+A reference can be used where a larger set of references is expected. For example, two references with different labels $$\ref{l_1}$$ and $$\ref{l_2}$$ can both be passed for a single view variable, which is then instantiated to $$\{ \ref{l_1}, \ref{l_2} \}$$.
+
+The subtyping judgement $$\sigma <: \tau$$ is defined below, on fully normalised types, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
+
+The premise $$K \vdash \omega_1 : \text{Ref}$$ means a value or a view can not be widened: a reference is only ever created by a read.
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\tau <: \tau$}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{$K \vdash \omega_1 : \text{Ref}$}
+\AxiomC{$\omega_1 \subseteq \omega_2$}
+\BinaryInfC{$(\omega_1 \star \tau) <: (\omega_2 \star \tau)$}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{$\sigma_1 <: \sigma_2$}
+\AxiomC{$\tau_1 <: \tau_2$}
+\BinaryInfC{$(\sigma_1, \tau_1) <: (\sigma_2, \tau_2)$}
+\end{prooftree}
+$$
+
+<br/>
+
+A type operator applied to a $$\text{Copy}$$ type is removed by normalisation, so the second rule only ever widens a reference to an affine type.
 
 <br/>
 
@@ -197,7 +252,9 @@ Instead of the usual typing judgement, we will use a judgement of the form:
 
 $$\type{\Gamma}{e : \tau}{\Gamma'}$$
 
-Here $$A$$ is a set of axioms, $$\Gamma$$ and $$\Gamma'$$ are both type contexts, $$e$$ is an expression and $$\tau$$ is a type. We think of $$\Gamma$$ as the *input* context and $$\Gamma'$$ as the *output* context, with $$\Gamma' \subseteq \Gamma$$. The idea is for the difference $$\Gamma' \setminus \Gamma$$ to be the affine variables that have been used in $$e$$, allowing us to keep track of where they are used to ensure they are not used more than once.
+Here $$A$$ is a set of axioms, $$\Gamma$$ and $$\Gamma'$$ are both type contexts, $$e$$ is an expression and $$\tau$$ is a type. We think of $$\Gamma$$ as the *input* context and $$\Gamma'$$ as the *output* context, with $$\Gamma' \subseteq \Gamma$$. The idea is for the difference $$\Gamma \setminus \Gamma'$$ to be the affine variables that have been used in $$e$$, allowing us to keep track of where they are used to ensure they are not used more than once.
+
+Global (top-level) variables are kept in a separate context $$G$$, which is left implicit in the rules below. Globals are never consumed, and every use of a global is a read with the reference label $$\ref{\text{'static}}$$. A nullary constructor $$C$$ is treated as $$C \: ()$$.
 
 We can now define the core typing rules, simplified to consider only monomorphic types. Here we assume all type placeholders ($$\sigma$$, $$\tau$$, etc.) are fully normalised.
 
@@ -227,6 +284,16 @@ $$
 
 $$
 \begin{prooftree}
+\AxiomC{$x : \tau \in G$}
+\RightLabel{${\rm {\small VAR(GLOBAL)}}$}
+\UnaryInfC{$\type{\Gamma}{x : (\ref{\text{'static}} \star \tau)}{\Gamma}$}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
 \AxiomC{$\type{\Gamma_1}{e_1 : \sigma}{\Gamma_2}$}
 \AxiomC{$\type{\Gamma_2}{e_2 : \tau}{\Gamma_3}$}
 \RightLabel{${\rm {\small PAIR}}$}
@@ -238,7 +305,7 @@ $$
 
 $$
 \begin{prooftree}
-\AxiomC{$\mathbf{data} \: \tau = C_1 \: \sigma_1 \mid \cdots \mid C_n \: \sigma_n$}
+\AxiomC{$\mathbf{datatype} \: \tau = C_1 \: \sigma_1 \mid \cdots \mid C_n \: \sigma_n$}
 \RightLabel{${\rm {\small CONS}}$}
 \UnaryInfC{$\type{\Gamma}{C_i : \sigma_i \rightarrow \tau}{\Gamma}$}
 \end{prooftree}
@@ -249,9 +316,10 @@ $$
 $$
 \begin{prooftree}
 \AxiomC{$\type{\Gamma_1}{e_1 : \sigma \rightarrow \tau}{\Gamma_2}$}
-\AxiomC{$\type{\Gamma_2}{e_2 : \sigma}{\Gamma_3}$}
+\AxiomC{$\type{\Gamma_2}{e_2 : \sigma'}{\Gamma_3}$}
+\AxiomC{$\sigma' <: \sigma$}
 \RightLabel{${\rm {\small APP}}$}
-\BinaryInfC{$\type{\Gamma_1}{(e_1 \: e_2) : \tau}{\Gamma_3}$}
+\TrinaryInfC{$\type{\Gamma_1}{(e_1 \: e_2) : \tau}{\Gamma_3}$}
 \end{prooftree}
 $$
 
@@ -272,8 +340,9 @@ $$
 \begin{prooftree}
 \AxiomC{$\type{\Gamma_1}{e_1 : \sigma}{\Gamma_2}$}
 \AxiomC{$\type{\Gamma_2, x : \sigma}{e_2 : \tau}{\Gamma_3}$}
+\AxiomC{$x \in \Gamma_3 \Rightarrow A \vdash \text{Drop} \: \sigma$}
 \RightLabel{${\rm {\small LET}}$}
-\BinaryInfC{$\type{\Gamma_1}{(\mathbf{let} \: x = e_1 \: \mathbf{in} \: e_2) : \tau}{\Gamma_3 \setminus \{x \}}$}
+\TrinaryInfC{$\type{\Gamma_1}{(\mathbf{let} \: x = e_1 \: \mathbf{in} \: e_2) : \tau}{\Gamma_3 \setminus \{x \}}$}
 \end{prooftree}
 $$
 
@@ -294,8 +363,9 @@ $$
 \begin{prooftree}
 \AxiomC{$\type{\Gamma_1}{e_1 : (\omega \star (\sigma_1, \sigma_2)) }{\Gamma_2}$}
 \AxiomC{$\type{\Gamma_2, x : (\omega \star \sigma_1), y : (\omega \star \sigma_2) }{e_2 : \tau}{\Gamma_3}$}
+\AxiomC{$z : \rho \in \Gamma_3, z \in \{x, y\} \Rightarrow A \vdash \text{Drop} \: \rho$}
 \RightLabel{${\rm {\small UNPAIR}}$}
-\BinaryInfC{$\type{\Gamma_1}{(\mathbf{let} \: (x, y) = e_1 \: \mathbf{in} \: e_2) : \tau}{\Gamma_3 \setminus \{x, y \}}$}
+\TrinaryInfC{$\type{\Gamma_1}{(\mathbf{let} \: (x, y) = e_1 \: \mathbf{in} \: e_2) : \tau}{\Gamma_3 \setminus \{x, y \}}$}
 \end{prooftree}
 $$
 
@@ -303,15 +373,16 @@ $$
 
 $$
 \begin{prooftree}
-\AxiomC{$\mathbf{data} \: \tau = C_1 \: \sigma_1 \mid \cdots \mid C_n \: \sigma_n$}
+\AxiomC{$\mathbf{datatype} \: \tau = C_1 \: \sigma_1 \mid \cdots \mid C_n \: \sigma_n$}
 \AxiomC{$\type{\Gamma}{e : (\omega \star \tau)}{\Gamma'}$}
 \AxiomC{$\type{\Gamma', x_1 : (\omega \star \sigma_1)}{e_1 : \rho}{\Gamma_1}$}
 \noLine
 \UnaryInfC{$\rlap{\dots}\phantom{\type{\Gamma', x_1 : (\omega \star \sigma_1)}{e_1 : \rho}{\Gamma_1}}$}
 \noLine
 \UnaryInfC{$\type{\Gamma', x_n : (\omega \star \sigma_n)}{e_n : \rho}{\Gamma_n}$}
+\AxiomC{$y : \pi \in \Gamma_i \setminus \textstyle\bigcap_j \Gamma_j \Rightarrow A \vdash \text{Drop} \: \pi$}
 \RightLabel{${\rm {\small CASE}}$}
-\TrinaryInfC{$\type{\Gamma}{(\mathbf{case} \: e \: \mathbf{of} \: C_1 \: x_1 \rightarrow e_1 \mid \cdots \mid C_n \: x_n \rightarrow e_n) : \rho}{\bigcap_i} \Gamma_i$}
+\QuaternaryInfC{$\type{\Gamma}{(\mathbf{case} \: e \: \mathbf{of} \: C_1 \: x_1 \rightarrow e_1 \mid \cdots \mid C_n \: x_n \rightarrow e_n) : \rho}{\textstyle\bigcap_i \Gamma_i}$}
 \end{prooftree}
 $$
 
