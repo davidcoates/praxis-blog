@@ -196,6 +196,6 @@ operator (_ <*> _) = prod
 
 ---
 
-*For a formal specification of the type system, [see this post]({% post_url 2024-09-03-praxis-type-system-formal-spec %}).*
+*For a formalisation of the type system, [see this post]({% post_url 2024-09-03-praxis-type-system-formalised %}).*
 
 

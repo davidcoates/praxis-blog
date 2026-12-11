@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "The Praxis Type System (Formal Specification)"
+title:  "The Praxis Type System (Formalised)"
 tags: praxis type-system affine-types linear-types
 comments: true
 last_modified_at: 2026-12-11
