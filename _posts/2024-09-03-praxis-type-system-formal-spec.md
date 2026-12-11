@@ -34,7 +34,7 @@ In addition, the type system supports *value variables*, denoted $$\value{a}$$, 
 
 # Normalisation
 
-Types are subject to *normalisation*. Let $$A \vdash C$$ mean the type constraint $$C$$ follows from the set of axioms $$A$$. Then normalisation is the reflexive transitive closure of $$\leadsto_A$$ defined below:
+Types are subject to *normalisation*. Let $$A \vdash C$$ mean the type constraint $$C$$ follows from the set of axioms $$A$$. Then normalisation is the reflexive transitive closure of $$\leadsto_A$$ defined below, applied anywhere within a type:
 
 <br/>
 
@@ -107,7 +107,7 @@ From here on, all types are fully normalised.
 
 We can now formally specify the kind judgement $$K \vdash \tau : \kappa$$, where $$K$$ is a kind context, $$\tau$$ is a type, and $$\kappa$$ is a kind.
 
-The kind context assigns kinds to type variables by their flavour: a reference variable $$\ref{r}$$ has kind $$\text{Ref}$$, a view variable $$\view{v}$$ has kind $$\text{View}$$, and any other type variable ($$a$$ or $$\value{a}$$) has a kind which is neither $$\text{Ref}$$ nor $$\text{View}$$.
+The kind of a type variable is determined by its flavour: a reference variable $$\ref{r}$$ has kind $$\text{Ref}$$, a view variable $$\view{v}$$ has kind $$\text{View}$$, and any other type variable ($$a$$ or $$\value{a}$$) has a kind which is neither $$\text{Ref}$$ nor $$\text{View}$$.
 
 <br/>
 
@@ -115,6 +115,44 @@ $$
 \begin{prooftree}
 \AxiomC{}
 \UnaryInfC{$K \vdash \identity :$ View}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$K \vdash \ref{l} :$ Ref}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$K \vdash () :$ Type}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{$K \vdash \sigma :$ Type}
+\AxiomC{$K \vdash \tau :$ Type}
+\BinaryInfC{$K \vdash (\sigma, \tau) :$ Type}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{$K \vdash \sigma :$ Type}
+\AxiomC{$K \vdash \tau :$ Type}
+\BinaryInfC{$K \vdash (\sigma \rightarrow \tau) :$ Type}
 \end{prooftree}
 $$
 
@@ -292,6 +330,16 @@ $$
 \AxiomC{$x : \tau \in G$}
 \RightLabel{${\rm {\small VAR(GLOBAL)}}$}
 \UnaryInfC{$\type{\Gamma}{x : (\ref{\text{'static}} \star \tau)}{\Gamma}$}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
+\AxiomC{}
+\RightLabel{${\rm {\small UNIT}}$}
+\UnaryInfC{$\type{\Gamma}{() : ()}{\Gamma}$}
 \end{prooftree}
 $$
 
