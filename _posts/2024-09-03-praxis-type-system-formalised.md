@@ -6,7 +6,7 @@ comments: true
 last_modified_at: 2026-12-11
 ---
 
-*This post formally defines the type system [introduced informally in this post]({% post_url 2024-09-03-praxis-type-system %}).*
+*This post formalises the core of the type system [introduced informally in this post]({% post_url 2024-09-03-praxis-type-system %}).*
 $$
 \def\ref{\mathcal{\&}}
 \def\view{\mathcal{?}}
