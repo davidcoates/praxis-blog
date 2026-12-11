@@ -254,9 +254,7 @@ $$
 
 A reference can be used where a larger set of references is expected. For example, two references with different labels $$\ref{l_1}$$ and $$\ref{l_2}$$ can both be passed for a single view variable, which is then instantiated to $$\{ \ref{l_1}, \ref{l_2} \}$$.
 
-The subtyping judgement $$\sigma \leq \tau$$ is defined below, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
-
-The premise $$K \vdash \omega_1 : \text{Ref}$$ means a value or a view can not be widened: a reference is only ever created by a read.
+We define the subtyping judgement $$\sigma \leq \tau$$ as follows. Here $$K$$ is a kind context, and we treat a type operator that is not a set as the singleton set containing it.
 
 <br/>
 
