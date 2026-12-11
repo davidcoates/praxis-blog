@@ -76,6 +76,15 @@ $$
 
 $$
 \begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\{ \omega \} \leadsto_A \omega $}
+\end{prooftree}
+$$
+
+<br/>
+
+$$
+\begin{prooftree}
 \AxiomC{$ \identity \in \{ \omega_1, \dots, \omega_n \} $}
 \UnaryInfC{$\{ \omega_1, \dots, \omega_n \} \leadsto_A \{ \omega_1, \dots, \omega_n \} \setminus \{ \identity \} $}
 \end{prooftree}
@@ -250,7 +259,7 @@ $$\type{\Gamma}{e : \tau}{\Gamma'}$$
 
 Here $$\Gamma$$ and $$\Gamma'$$ are both type contexts, $$e$$ is an expression and $$\tau$$ is a type. We think of $$\Gamma$$ as the *input* context and $$\Gamma'$$ as the *output* context, with $$\Gamma' \subseteq \Gamma$$. The idea is for the difference $$\Gamma \setminus \Gamma'$$ to be the affine variables that have been used in $$e$$, allowing us to keep track of where they are used to ensure they are not used more than once.
 
-Global (top-level) variables are kept in a separate context $$G$$, which is left implicit in the rules below. Globals are never consumed, and every use of a global is a read with the reference label $$\ref{\text{'static}}$$. A nullary constructor $$C$$ is treated as $$C \: ()$$.
+Global (top-level) variables are kept in a separate context $$G$$, which is left implicit in the rules below. Globals are never consumed, and every use of a global is a read with the reference label $$\ref{\text{'static}}$$.
 
 We can now define the core typing rules, simplified to consider only monomorphic types.
 
