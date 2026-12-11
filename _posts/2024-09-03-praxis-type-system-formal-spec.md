@@ -207,7 +207,7 @@ $$
 
 A reference can be used where a larger set of references is expected. For example, two references with different labels $$\ref{l_1}$$ and $$\ref{l_2}$$ can both be passed for a single view variable, which is then instantiated to $$\{ \ref{l_1}, \ref{l_2} \}$$.
 
-The subtyping judgement $$\sigma <: \tau$$ is defined below, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
+The subtyping judgement $$\sigma \leq \tau$$ is defined below, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
 
 The premise $$K \vdash \omega_1 : \text{Ref}$$ means a value or a view can not be widened: a reference is only ever created by a read.
 
@@ -216,7 +216,7 @@ The premise $$K \vdash \omega_1 : \text{Ref}$$ means a value or a view can not b
 $$
 \begin{prooftree}
 \AxiomC{}
-\UnaryInfC{$\tau <: \tau$}
+\UnaryInfC{$\tau \leq \tau$}
 \end{prooftree}
 $$
 
@@ -226,7 +226,7 @@ $$
 \begin{prooftree}
 \AxiomC{$K \vdash \omega_1 : \text{Ref}$}
 \AxiomC{$\omega_1 \subseteq \omega_2$}
-\BinaryInfC{$(\omega_1 \star \tau) <: (\omega_2 \star \tau)$}
+\BinaryInfC{$(\omega_1 \star \tau) \leq (\omega_2 \star \tau)$}
 \end{prooftree}
 $$
 
@@ -234,9 +234,9 @@ $$
 
 $$
 \begin{prooftree}
-\AxiomC{$\sigma_1 <: \sigma_2$}
-\AxiomC{$\tau_1 <: \tau_2$}
-\BinaryInfC{$(\sigma_1, \tau_1) <: (\sigma_2, \tau_2)$}
+\AxiomC{$\sigma_1 \leq \sigma_2$}
+\AxiomC{$\tau_1 \leq \tau_2$}
+\BinaryInfC{$(\sigma_1, \tau_1) \leq (\sigma_2, \tau_2)$}
 \end{prooftree}
 $$
 
@@ -313,7 +313,7 @@ $$
 \begin{prooftree}
 \AxiomC{$\type{\Gamma_1}{e_1 : \sigma \rightarrow \tau}{\Gamma_2}$}
 \AxiomC{$\type{\Gamma_2}{e_2 : \sigma'}{\Gamma_3}$}
-\AxiomC{$\sigma' <: \sigma$}
+\AxiomC{$\sigma' \leq \sigma$}
 \RightLabel{${\rm {\small APP}}$}
 \TrinaryInfC{$\type{\Gamma_1}{(e_1 \: e_2) : \tau}{\Gamma_3}$}
 \end{prooftree}
