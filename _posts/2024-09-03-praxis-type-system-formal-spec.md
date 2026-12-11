@@ -92,11 +92,11 @@ $$
 
 <br/>
 
-
+From here on, all types are fully normalised.
 
 # Kinds
 
-We can now formally specify the kind judgement $$K \vdash \tau : \kappa$$, where $$K$$ is a kind context, $$\tau$$ is a type, and $$\kappa$$ is a kind. Here all types are taken as fully normalized.
+We can now formally specify the kind judgement $$K \vdash \tau : \kappa$$, where $$K$$ is a kind context, $$\tau$$ is a type, and $$\kappa$$ is a kind.
 
 The kind context assigns kinds to type variables by their flavour: a reference variable $$\ref{r}$$ has kind $$\text{Ref}$$, a view variable $$\view{v}$$ has kind $$\text{View}$$, and any other type variable ($$a$$ or $$\value{a}$$) has a kind which is neither $$\text{Ref}$$ nor $$\text{View}$$.
 
@@ -181,7 +181,7 @@ $$
 
 <br/>
 
-The application rule uses *subkinding*: references have kind $$\text{Ref}$$, but we wish to use them to instantiate both reference variables *and* view variables. Here $$\leq$$ is the least reflexive relation with $$\text{Ref} \leq \text{View}$$:
+The application rule uses *subkinding*, since references have kind $$\text{Ref}$$ but we wish to use them to instantiate both reference variables *and* view variables:
 
 <br/>
 
@@ -207,7 +207,7 @@ $$
 
 A reference can be used where a larger set of references is expected. For example, two references with different labels $$\ref{l_1}$$ and $$\ref{l_2}$$ can both be passed for a single view variable, which is then instantiated to $$\{ \ref{l_1}, \ref{l_2} \}$$.
 
-The subtyping judgement $$\sigma <: \tau$$ is defined below, on fully normalised types, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
+The subtyping judgement $$\sigma <: \tau$$ is defined below, with $$K$$ the kind context. Treat a type operator that is not a set as the singleton set containing it.
 
 The premise $$K \vdash \omega_1 : \text{Ref}$$ means a value or a view can not be widened: a reference is only ever created by a read.
 
@@ -242,21 +242,17 @@ $$
 
 <br/>
 
-A type operator applied to a $$\text{Copy}$$ type is removed by normalisation, so the second rule only ever widens a reference to an affine type.
-
-<br/>
-
 # Types
 
 Instead of the usual typing judgement, we will use a judgement of the form:
 
 $$\type{\Gamma}{e : \tau}{\Gamma'}$$
 
-Here $$A$$ is a set of axioms, $$\Gamma$$ and $$\Gamma'$$ are both type contexts, $$e$$ is an expression and $$\tau$$ is a type. We think of $$\Gamma$$ as the *input* context and $$\Gamma'$$ as the *output* context, with $$\Gamma' \subseteq \Gamma$$. The idea is for the difference $$\Gamma \setminus \Gamma'$$ to be the affine variables that have been used in $$e$$, allowing us to keep track of where they are used to ensure they are not used more than once.
+Here $$\Gamma$$ and $$\Gamma'$$ are both type contexts, $$e$$ is an expression and $$\tau$$ is a type. We think of $$\Gamma$$ as the *input* context and $$\Gamma'$$ as the *output* context, with $$\Gamma' \subseteq \Gamma$$. The idea is for the difference $$\Gamma \setminus \Gamma'$$ to be the affine variables that have been used in $$e$$, allowing us to keep track of where they are used to ensure they are not used more than once.
 
 Global (top-level) variables are kept in a separate context $$G$$, which is left implicit in the rules below. Globals are never consumed, and every use of a global is a read with the reference label $$\ref{\text{'static}}$$. A nullary constructor $$C$$ is treated as $$C \: ()$$.
 
-We can now define the core typing rules, simplified to consider only monomorphic types. Here we assume all type placeholders ($$\sigma$$, $$\tau$$, etc.) are fully normalised.
+We can now define the core typing rules, simplified to consider only monomorphic types.
 
 <br/>
 
